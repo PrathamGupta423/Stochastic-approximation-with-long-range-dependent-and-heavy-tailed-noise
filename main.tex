@@ -1,0 +1,1124 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+
+\usetheme{CambridgeUS}
+\usecolortheme{crane}
+
+\usepackage{amsmath, amssymb, bm, amsfonts}
+\usepackage{graphicx}
+% \usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[table]{xcolor}
+
+\usepackage{tikz}
+\usepackage{amsfonts}
+\usepackage{parskip}
+\usepackage{float,url}
+\usepackage{amsthm}
+% \usepackage{cleveref}
+% \usepackage[colorlinks=true, allcolors=blue]{hyperref}
+% \usepackage{graphicx} % For including images
+% \usepackage{caption} % For captions
+% \usepackage{subcaption,color} % For subfigures
+% \usepackage{physics}
+% \usepackage{biblatex}
+\usepackage[authoryear]{natbib}
+\bibliographystyle{apalike}
+% \usepackage[backend=biber,style=authoryear]{biblatex}
+\usepackage{cancel}
+% import package for coloneq
+\usepackage{mathtools}
+
+% \addbibresource{refs.bib}
+\nocite{*}
+
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\text{Var}}
+\newcommand{\Cov}{\text{Cov}}
+\renewcommand{\t}{\text}
+
+
+\title[Topics in Stochastic Approximation - E1 396]
+{Stochastic approximation with long range dependent and heavy tailed noise}
+\author[Pratham Gupta]
+{Pratham Gupta}
+\institute[IISc Bengaluru]{Indian Institute of Science, Bengaluru}
+\date[3 November 2025]{3 November 2025}
+\nocite{*}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% \section*{Outline}
+% \begin{frame}
+%     \frametitle{Outline}
+%     \tableofcontents
+% \end{frame}
+
+% \section*{Introduction}
+\begin{frame}
+    \frametitle{Introduction}
+    
+    We have seen stochastic approximation scheme of the form
+    \[x_{n+1} = x_n + a_n\left(h(x_n) + \xi_{n}\right)\]
+    where $\{\xi_n\}$ is a sequence of random variables representing noise.
+    \newline
+    \hfill
+    We assumed that $\{\xi_n\}$ is a martingale difference sequences. But what happens when this assumption is not true? Does the SA scheme still converge?
+    \newline
+    \hfill
+    In this presentation, we will explore the convergence of SA scheme when the noise sequence $\{\xi_n\}$ exhibits \textcolor{blue}{long-range dependence} and \textcolor{purple}{heavy-tailed} behavior based on the work in \citep{AB12}.
+\end{frame}
+
+% \section{Fractional Brownian Motion and $\alpha$-stable Noise}
+\begin{frame}
+    \frametitle{Long Range Dependence}
+
+    For Long Range Dependence, correlations decay more slowly than an exponential decay. This means that events separated by long time intervals can still exhibit significant correlation.
+
+    We can observe long range dependence in various real-world phenomena:
+    \begin{itemize}
+        \item Internet traffic patterns
+        \item Financial time series
+        \item Climate data
+        \item Networks and social systems
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{What is long range dependence}
+
+    We will model long range dependence using fractional Brownian motion.
+
+    These are \textcolor{blue}{Continuous time Gaussian processes} $\{B_H(t), t \geq 0\}$ with mean zero and covariance function
+    \[\E[B_\nu(t)B_\nu(s)] = \frac{1}{2}\left(t^{2\nu} + s^{2\nu} - |t-s|^{2\nu}\right)\]
+    where $\nu \in (0,1)$ is the Hurst parameter.
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Fractional Brownian Motion}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/brownian_motion.png}
+        \caption{Sample paths of fractional Brownian motion for different Hurst parameters $H$, figure from \citep{Shev14}.}
+    \end{figure}
+
+\end{frame}
+
+% \begin{frame}
+%     \frametitle{Fractional Brownian Motion}
+
+%     \[\E[B_\nu(t)B_\nu(s)] = \frac{1}{2}\left(t^{2\nu} + s^{2\nu} - |t-s|^{2\nu}\right)\]
+
+%     They have the following properties:
+%     \begin{itemize}
+%         \item \textbf{Long-range dependence}\\
+%             For $\nu > 1/2$, increments of fBm are \textcolor{blue}{positively correlated} over long time periods.
+%         \item \textbf{Self-similarity}
+%             \[B_\nu(at) \overset{d}{=} a^\nu B_\nu(t) \quad \text{for any $a > 0$}\]
+%         \item \textbf{Stationary increments}
+%         \[B_\nu(t+s) - B_\nu(s) = B_\nu(t)\]
+%     \end{itemize}
+% \end{frame}
+
+\begin{frame}
+    \frametitle{Fractional Brownian Motion}
+
+    Fractional Brownian motion can be generlized to higher dimensions with the following covariance structure:
+    
+    % \[
+    %     \E[|B_\nu(t) - B_\nu(s)|^2] = C_2 |t-s|^{2\nu}
+    % \]
+    % \begin{equation*}
+    %     \begin{aligned}
+    %                 \E&\left[(B(t) - B(s))(B(u)-B(v))^T\right] =\\
+    %                 &\quad \frac{C_1}{2}\left(|t-v|^{2\nu} + |s-u|^{2\nu} - |t-u|^{2\nu} - |s-v|^{2\nu}\right)\mathbf{I}
+    %     \end{aligned}
+    % \end{equation*}
+
+  
+        \[\E[|B_\nu(t) - B_\nu(s)|^2] = C_2 |t-s|^{2\nu}\]
+
+        \begin{equation*}
+            \begin{aligned}
+                \E&\left[(B(t) - B(s))(B(u)-B(v))^T\right] =\\
+                &\quad \frac{C_1}{2}\left(|t-v|^{2\nu} + |s-u|^{2\nu} - |t-u|^{2\nu} - |s-v|^{2\nu}\right)\mathbf{I}
+            \end{aligned}
+        \end{equation*}
+
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{What is Heavy Tailed Noise}
+
+    These distributions have higher likelihood of extreme values compared to gaussian distributions. More formally, a random variable \(X\) is said to have a heavy-tailed distribution if its moment generating function is infinite for all positive arguments
+    \begin{itemize}
+        \item Internet traffic
+        \item Financial time series
+        \item Physical Phenomena : Earthquakes, Floods, etc.
+        \item Machine Learning : Anomalies in data, exploding gradients
+    \end{itemize}
+
+    Gaussian noise models underestimate the probability of extreme events.
+\end{frame}
+
+\begin{frame}
+    \frametitle{What is Heavy Tailed Noise}
+
+    We model heavy tailed noise using $\alpha$-stable distributions.
+
+    These are 4 parameter family of distributions characterized by the following parameters:
+    \begin{itemize}
+        \item \textbf{Stability parameter} $\alpha \in (0,2]$ : Controls the tail heaviness. Lower $\alpha$ means heavier tails.
+        \item \textbf{Skewness parameter} $\beta \in [-1,1]$ : Controls the asymmetry of the distribution.
+        \item \textbf{Scale parameter} $\gamma > 0$ : Controls the spread or scale of the distribution.
+        \item \textbf{Location parameter} $\delta \in \mathbb{R}$ : Controls the central location of the distribution.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Symmetric $\alpha$-stable Noise}
+
+    When $\beta = 0$ and $\delta = 0$, we get symmetric $\alpha$-stable distributions.
+    \begin{figure}
+        \begin{columns}[t]
+            \column{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/Levy_distributionCDF.png}
+            \\[1ex]
+            \footnotesize (a) Symmetric $\alpha$-stable CDF
+
+            \column{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/pdf_a_S.png}
+            \\[1ex]
+            \footnotesize (b) Symmetric $\alpha$-stable PDF
+        \end{columns}
+    \end{figure}
+
+    \begin{itemize}
+        \item For $\alpha = 2$, we recover the Gaussian distribution.
+        \item For $\alpha = 1$, we get the Cauchy distribution.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Symmetric $\alpha$-stable Process}
+    
+    In a symmetric $\alpha$-stable process, is a levy process where
+    \begin{itemize}
+        \item \textbf{Mean Zero:} $X_0 = 0$ a.s.
+        % \item \textbf{Heavy Tails}\\
+        % For $\alpha < 2$, the distribution has heavy tails.[\(\E[X^k] = \infty \text{ for } k \geq \alpha\)]
+        \item \textbf{Independent Increments}\\
+        % For any $0 \leq t_0 < t_1 < \ldots < t_n$ \\
+        % $X_{t_1} - X_{t_0}, X_{t_2} - X_{t_1}, \ldots, X_{t_n} - X_{t_{n-1}}$ are independent.
+        \begin{equation*}
+            \begin{aligned}
+                \text{For any } 0& \leq t_0 < t_1 < \ldots < t_n \\
+                & \quad X_{t_1} - X_{t_0}, X_{t_2} - X_{t_1}, \ldots, X_{t_n} - X_{t_{n-1}} \text{ are independent.}
+            \end{aligned}
+        \end{equation*}
+        \item \textbf{Stationary Increments}: 
+        \[
+            X_{t+s} - X_s \overset{d}{=} X_t = S_\alpha(0,t^{1/\alpha},  0) \text{ (symmetric } \alpha\text{-stable distribution})
+        \]
+        \item \textbf{Stochastic Continuity}: For every $\epsilon > 0$ and $s \geq 0$
+        \[
+            \lim_{t \to s} \P(|X_t - X_s| > \epsilon) = 0
+        \]
+    \end{itemize}
+\end{frame}
+
+% \begin{frame}
+%     \frametitle{Symmetric $\alpha$-stable Process}
+
+%     Properties of symmetric $\alpha$-stable processes:
+%     \begin{itemize}
+
+%         % \item \textbf{Infinite Variance}\\
+%         % For $\alpha < 2$, the variance of the distribution is infinite.
+%         \item \textbf{Self-similarity}:
+%         The process exhibits self-similarity with scaling exponent $1/\alpha$.
+%     \end{itemize}
+
+% \end{frame}
+
+% \section*{Stochastic Approximation with long range dependent and heavy tailed noise}
+\begin{frame}
+    \frametitle{Stochastic Approximation}
+
+    We consider the stochastic approximation scheme of the form
+    
+    \begin{equation*}
+        \begin{aligned}
+            x_{n+1} = x_n + a_n(h(x_n) + \textcolor{red}{M_{n+1}}+ \textcolor{blue}{R(n)B_{n+1}}+ \textcolor{purple}{D(n)S_{n+1}} + \textcolor{teal}{\zeta_{n+1}})
+        \end{aligned}
+    \end{equation*}
+    with $\mathcal{F}_n = \sigma(x_i, M_i, B_i, S_i, \zeta_i, i \leq n)$\\
+    where
+    \begin{itemize}
+        \item $h(\cdot)$ is a Lipschitz continuous function
+        \item $\{M_n\}$ is a martingale difference sequence
+        \[
+            \E[\|M_{n+1}\|^2 | \mathcal{F}_n] \leq K(1 + \|x_n\|^2)
+        \]
+        \item $\{a(n)\}$ are \textcolor{blue}{positive non-increasing} step-size which are \textcolor{blue}{$\Theta(n^{-\kappa})$} for some $\kappa \in (1/2,1]$ satisfying
+        \[\sum_n a(n) = \infty, \quad \sum_n a(n)^2 < \infty\]
+        % \item $\{B_n\}$ is a fractional Brownian motion with Hurst parameter $\nu \in (1/2,1)$
+        % \item $\{S_n\}$ is a symmetric $\alpha$-stable process with $\alpha \in (1,2)$
+        % \item $\{\zeta_n\}$ is a sequence of error terms
+        % \item $R(n), D(n)$ are scaling matrices
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Stochastic Approximation}
+    \begin{equation*}
+        \begin{aligned}
+            x_{n+1} = x_n + a_n(h(x_n) + \textcolor{red}{M_{n+1}}+ \textcolor{blue}{R(n)B_{n+1}}+ \textcolor{purple}{D(n)S_{n+1}} + \textcolor{teal}{\zeta_{n+1}})
+        \end{aligned}
+    \end{equation*}
+    \begin{itemize}
+        \item \textcolor{blue}{$\{B_{n+1} := \tilde{B}(n+1)- \tilde{B}(n)\}$} is a where \textcolor{blue}{$\tilde{B}(t), t\geq0$} is d-dimensional fractional Brownian motion with Hurst parameter $\nu \in (0,1)$
+        \item \textcolor{purple}{$\{S_{n+1} := \tilde{S}(n+1)- \tilde{S}(n)\}$} where \textcolor{purple}{$\tilde{S}(t), t\geq0$} is a symmetric $\alpha$-stable process with $\alpha \in (1,2)$
+        \item \textcolor{teal}{$\{\zeta_{n}\}$} is an error process satisfying \textcolor{teal}{\(\sup_n\left\|\zeta_{n}\right\| \leq K_0 < \infty\)} a.s. and \textcolor{teal}{\(\zeta \rightarrow 0\)} as \(n \rightarrow \infty\) a.s.
+        \item \textcolor{blue}{$R(n)$} are bounded deterministic sequence of \(d\times d \) random matrices
+        \item \textcolor{purple}{$D(n)$} are sequence of \(d\times d \) random matrices adapted to \(\mathcal{F}_n\)
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Stochastic Approximation}
+    \begin{equation*}
+        \begin{aligned}
+            x_{n+1} = x_n + a_n(h(x_n) + \textcolor{red}{M_{n+1}}+ \textcolor{blue}{R(n)B_{n+1}}+ \textcolor{purple}{D(n)S_{n+1}} + \textcolor{teal}{\zeta_{n+1}})
+        \end{aligned}
+    \end{equation*}
+    
+    With associated ODE
+    \[
+        \dot{x}(t) = h(x(t))
+    \]
+    having
+    \begin{itemize}
+        \item a unique asymptotically stable equilibrium $x^*$
+        \item a continuously differentiable Lyapunov function $V(\cdot)$ 
+    \end{itemize}
+\end{frame}
+
+% \section{Main Theorem}
+
+\begin{frame}
+    \frametitle{Main Theorem}
+
+    \begin{theorem}
+        Suppose \(K_2 \coloneq \sup_n \E[\|x_n\|^\xi] < \infty\) for some \(\xi \in [1,\alpha]\). Then for \(1<\xi' \leq \xi\),
+        \[
+            \E[\|x_n - x^*\|^{\xi'}] \rightarrow 0.
+        \]
+    \end{theorem}
+
+    SA scheme converges to the equilibrium point $x^*$ in $L^{\xi}$ norm or \(\xi\)th mean.
+
+    \begin{theorem}
+        If $D(n) = 0$ for all n and \(\sup_{n} \left\|x_n\right\| < \infty\) a.s., then
+        \[
+            x_n \rightarrow x^* \text{ a.s.}
+        \]
+    \end{theorem}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Lemma 1}
+
+    \small
+    Let \(\{\bar{x}(t),t\geq0\}\) be linear interpolation of \(\{x_n\}\) , \(t(n)= \sum_{i=0}^{n-1} a(i)\), For fix \(T > 0\) let \(m(n) = \min\{j\geq n : t(j) \geq t(n) + T\}\) 
+    \begin{lemma}
+        For some constant \(K(T) > 0\) depending on \(T\) and Lipschitz constant of \(h(\cdot)\), we have
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            \sup_{t \in [t(n), t(n)+T]} &\|x(t) - x^n(t)\| \leq K(T)\bigg[ \sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)  \\
+            &+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\| + \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\| \\
+            &+ \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\| + \sup_{n\leq j \leq m(n)} \|\sum_{i=n}^{j} a(i)\zeta_{i+1}\| +  a(n)\bigg]
+        \end{aligned}
+    \end{equation*}
+    \end{lemma}
+
+    \small Proof of this lemma is same as lemma 1 of \citep{SA-book} done in class with additional terms for long range dependent and heavy tailed noise.
+\end{frame}
+
+% \section*{Goal}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|} + \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+% \section{Bounding heavy tailed noise}
+
+\begin{frame}
+    \frametitle{Bounding heavy tailed noise term}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ \textcolor{teal}{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|} + \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \begin{lemma}
+        \begin{equation*}
+            \begin{aligned}
+                \E\left[\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\|\right] \rightarrow 0.
+            \end{aligned}
+        \end{equation*}
+    \end{lemma}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding heavy tailed noise term}
+    \textbf{Proof:}
+    
+    A result can be derived using the inequalities on integrals with respect to symmetric $\alpha$-stable processes given in \citep{Joulin2007}. 
+    \begin{equation*}
+        \begin{aligned}
+            \P\left(\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\| \geq x\right) \leq \frac{C  \left(\sum_{i=n}^{m(n)}a(i)^{\frac{\alpha^2-1}{\alpha}+1}\right)^{\frac{\alpha}{\alpha+1}}}{x^\alpha}
+        \end{aligned}
+    \end{equation*}
+    for \(x > C\left(\sum_{i=n}^{m(n)}a(i)^{\frac{\alpha^2-1}{\alpha}+1}\right)^{\frac{1}{\alpha+1}}\)
+    
+    We define
+    \[
+        \epsilon(n,\alpha) \coloneq C\left(\sum_{i=n}^{m(n)}a(i)^{\frac{\alpha^2-1}{\alpha}+1}\right)^{\frac{1}{\alpha+1}} \leq C(T+1)^{\frac{1}{\alpha+1}}a(n)^{\frac{\alpha-1}{\alpha}} \xrightarrow{n \to \infty} 0
+    \]
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{Bounding heavy tailed noise term}
+
+    Thus for \(1 < \xi < \alpha\),
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            &\E\left[\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\|^{\xi}\right]\\
+            &\qquad \leq C\int_{0}^{\infty} x^{\xi -1} \P\left(\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\| \geq x\right) dx\\
+            &\qquad \leq C\int_{0}^{\epsilon(n,\alpha)} x^{\xi -1} \P\left(\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\| \geq x\right) dx\\
+            &\qquad \qquad+  C\int_{\epsilon(n,\alpha)}^{\infty} x^{\xi -1} \P\left(\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\| \geq x\right) dx\\
+            &\qquad \leq C\epsilon(n,\alpha)^{\xi} + C\int_{\epsilon(n,\alpha)}^{\infty} x^{\xi -1} \left(\frac{\epsilon(n,\alpha)^\alpha}{x^\alpha}\wedge 1\right) dx\\
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding heavy tailed noise term}
+    
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            &\E\left[\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)D(i)S_{i+1}\right\|^{\xi}\right]\\
+            &\qquad \leq C\epsilon(n,\alpha)^{\xi} + C\int_{\epsilon(n,\alpha)}^{\infty} x^{\xi -1} \left(\frac{\epsilon(n,\alpha)^\alpha}{x^\alpha}\wedge 1\right) dx\\
+            &\qquad \leq C\epsilon(n,\alpha)^{\xi} + C\int_{\epsilon(n,\alpha)}^{\infty} x^{\xi -1} \left(\frac{\epsilon(n,\alpha)^\alpha}{x^\alpha}\right) dx\\
+            &\qquad \leq C\epsilon(n,\alpha)^{\xi} + \epsilon(n,\alpha)^\alpha C\int_{\epsilon(n,\alpha)}^{\infty} x^{\xi -1 - \alpha} dx\\
+            &\qquad \leq C\epsilon(n,\alpha)^{\xi} \rightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+
+
+
+
+% \section*{Goal}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|} + \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \textcolor{blue}{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|}
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+% \section{Bounding long range dependence noise}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Recall 
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\left\|\tilde{B}(t)-\tilde{B}(s)\right\|^2\right] = C_2 |t-s|^{2\nu}, \quad t\geq s
+        \end{aligned}
+    \end{equation*}
+    and
+    \begin{equation*}
+        \begin{aligned}
+            &\E[(B(t) - B(s))(B(u)-B(v))^T] = \\
+            &\qquad \qquad\frac{C_1}{2}\left(|t-v|^{2\nu} + |s-u|^{2\nu} - |t-u|^{2\nu} - |s-v|^{2\nu}\right)\mathbf{I}
+        \end{aligned}
+    \end{equation*}
+    Hence to bound
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\left\|\sum_{i=n}^{N}a(i)R(i)B_i\right\|^{2}\right] = \E\left[\left\| \sum_{i=n}^{N} a(i)R(i)(\tilde{B}(i+1)-\tilde{B}(i)) \right\|^2\right]
+        \end{aligned}
+    \end{equation*}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+    We expand the squared norm, noting that $\{R(n)\}$ is bounded:
+    \begin{align*}
+        &\E\left[\left\|\sum_{i=n}^{N}a(i)R(i)B_i\right\|^{2}\right] \\
+        &\quad = \sum_{i=n}^{N} a(i)^2 \E\left[\|R(i)B_i\|^2\right] + 2\sum_{n \le i < k \le N} a(i)a(k) \E\left[\langle R(i)B_i, R(k)B_k \rangle\right] \\
+        &\quad \le C \sum_{i=n}^{N} a(i)^2 \E\left[\|B_i\|^2\right] + 2\sum_{n \le i < k \le N} a(i)a(k) \left\| \E\left[\text{Tr}(R(i) B_i B_k^T R(k)^T)\right] \right\|
+    \end{align*}
+    
+    \textbf{1. Diagonal terms ($i=k$):} Using the first formula ($t=i+1, s=i$):
+    \begin{equation*}
+        E\left[\|B_i\|^2\right] = E\left[\|\tilde{B}(i+1)-\tilde{B}(i)\|^2\right] = C |(i+1)-i|^{2\nu} = C
+    \end{equation*}
+    
+
+
+    % \begin{lemma}
+    %     \begin{equation*}
+    %         \begin{aligned}
+    %             \E\left[\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)R(i)B_{i+1}\right\|\right] \rightarrow 0.
+    %         \end{aligned}
+    %     \end{equation*}
+    % \end{lemma}
+
+    
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    \textbf{2. Cross-terms ($i < k$):} Using the second formula ($v=i, u=i+1, s=k, t=k+1$):
+    \begin{align*}
+         \E[B_i B_k^T] &= \E\left[(\tilde{B}(i+1)-\tilde{B}(i))(\tilde{B}(k+1)-\tilde{B}(k))^T\right] \\
+         &= \frac{C}{2}\left(|k-i+1|^{2\nu} + |k-i-1|^{2\nu} - 2|k-i|^{2\nu}\right)\mathbf{I}
+    \end{align*}
+    
+    Combining these (and absorbing all constants and bounded matrix norms into a new $C$):
+    \begin{align*}
+        \le C \left( \sum_{i=n}^{N}a(i)^{2} + 2 \sum_{n\le i<k\le N} a(i)a(k) | |k-i+1|^{2\nu} \right. \\
+        \left. \qquad + |k-i-1|^{2\nu}-2|k-i|^{2\nu}| \vphantom{\sum_{i=n}^{N}} \right)
+    \end{align*}
+\end{frame}
+
+\begin{frame}{Bounding long range dependence noise}
+    \small Let the above expression be denoted by \(E\left[\left\|\sum_{i=n}^{N}a(i)R(i)B_i\right\|^{2}\right] \coloneq \hat{\sigma}^2(n,N)\)
+
+    \begin{lemma}
+        \begin{equation*}
+            \begin{aligned}
+                \hat{\sigma}^2(n,N) \leq C\left(\frac{1}{n^\gamma}\right) \t{ with }
+                \gamma \coloneq \begin{cases}
+                    2\kappa(1-\nu), & \text{if } \nu > 1/2\\
+                    \kappa , & \text{if } \nu \leq 1/2
+                \end{cases}
+            \end{aligned}
+        \end{equation*}
+    \end{lemma}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    fix function \(f(x) = |x|^{2\nu}\) for \(\nu \geq 0\) and its some suitably smoothed near 0 version for \(\nu \leq 1/2\)
+    
+    We use the following theorem from calculus
+    \begin{equation*}
+        \begin{aligned}
+            |f(x+1) + f(x-1) - 2f(x)| \leq 2 \max_{y \in [x-1,x+1]} |f''(y)|
+        \end{aligned}
+    \end{equation*}
+
+    since \(2 \max_{y \in [x-1,x+1]} |f''(y)| \leq C\left(|y|^{-\eta} \wedge 1\right)\) for \(\eta \coloneq 2- 2\nu\) for \(y \neq 0\)
+
+    Interpreting \(0^{-\eta} = \infty\) we have
+    \begin{equation*}
+        \begin{aligned}
+            \left||k-m+1|^{2\nu} + |k-m-1|^{2\nu} - 2|k-m|^{2\nu}\right| \leq C\left(|k-m|^{-\eta} \wedge 1\right)
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Hence we get 
+    \begin{equation*}
+        \begin{aligned}
+            &2\sum_{n \leq i < k \leq N} a(i)a(k)\left||k-i+1|^{2\nu} + |k-i-1|^{2\nu} - 2|k-i|^{2\nu}\right|\\
+            &\quad \leq C \sum_{n \leq i < k \leq N} a(i)a(k)\left(|k-i|^{-\eta} \wedge 1\right)\\
+            &\quad \leq C \sum_{n \leq i \leq k \leq N} a(i)a(k)\Psi(|k-i|)
+        \end{aligned}
+    \end{equation*}
+    where \(\Psi(x) = |x|^{-\eta} \wedge 1\) 
+
+    this is a quadratic form and can be written as a matrix multiplication
+    \begin{equation*}
+        \begin{aligned}
+            \sum_{n \leq i \leq k \leq N} a(i)a(k)\Psi(|k-i|) = a_n^T \mathbf{\Psi} a_n
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    This quantity is bounded by the largest eigenvalue of \(\mathbf{\Psi}\) times \(\|a_n\|^2\), to bound the largest eigenvalue we use Perron-Frobenius theorem
+    \begin{equation*}
+        \begin{aligned}
+            2 \sum_{i=1}^{\lceil \frac{N-n}{2} \rceil} \Psi(i) = 2 \sum_{i=1}^{\lceil \frac{N-n}{2} \rceil} (i^{-\eta}) \leq \begin{cases}
+                C \left(|N-n|^{1-\eta}\right)  &\eta < 1\\
+                C & \text{for } \eta \geq 1
+            \end{cases}
+        \end{aligned}
+    \end{equation*}
+
+    Moreover, Recall that \(a(n) = \Theta(n^{-\kappa})\) with \(\kappa \in (1/2,1]\), and we can show \(m(n) - n = \Theta(n^\kappa)\), hence 
+
+    \[
+        \sum_{i=n}^{m(n)} a(i)^2 = \Theta\left(\frac{1}{n^{\kappa}}\right)
+    \]
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise} 
+
+    Thus we have
+    \begin{equation*}
+        \begin{aligned}
+            \hat{\sigma}^2(n,m(n)) &\leq C(T) \begin{cases}
+                \left(n^{-\kappa\eta}\right) &\eta < 1\\
+                \left(\frac{1}{n^{\kappa}}\right) & \text{for } \eta \geq 1
+            \end{cases} 
+        \end{aligned}
+    \end{equation*}
+
+    \begin{equation*}
+        \begin{aligned}
+            \hat{\sigma}^2(n,m(n)) &\leq C(T) \begin{cases}
+                \left(n^{-2\kappa(1-\nu)}\right) &\nu > 1/2\\
+                \left(\frac{1}{n^{\kappa}}\right) & \text{for } \nu \leq 1/2
+            \end{cases} 
+        \end{aligned}
+    \end{equation*}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    A proof above can show a more genral result, let \(B(n) = \tilde{B}(n)\) be discrete sampling of underlying fractional Brownian motion at integer points
+    \begin{lemma}
+        Let \(0 \leq s < t \leq T+1\), \(m_t(n) \coloneq \min\{n' \geq n : \sum_{i=n}^{n'} a(i) \geq t\}\), and \(m_s(n) \coloneq \min\{n' \geq n : \sum_{i=n}^{n'} a(i) \geq s\}\) then,
+        \begin{equation*}
+            \begin{aligned}
+                \E \left[\left\|\sum_{i=m_s(n)}^{m_t(n)} a(i)R(i)(B(i+1) - B(i))\right\|^2\right] \leq \frac{C(T)}{n^\gamma}
+            \end{aligned}
+        \end{equation*}
+        for \(C(T),\gamma\) as above. Furthermore, C(T) can be chosen such that 
+        \[
+            \lim_{T \to 0} C(T) = 0
+        \]
+    \end{lemma}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Finally with these results we can bound the long range dependence noise term with the following lemma
+    \begin{lemma}
+        \begin{equation*}
+            \begin{aligned}
+                \E\left[\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)R(i)B_{i+1}\right\|^2\right] \rightarrow 0.
+            \end{aligned}
+        \end{equation*}
+    \end{lemma}
+    
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    % \textbf{Lemma 4:}
+    % \[
+    %     \E\!\left[
+    %         \sup_{n\le j\le m(n)}
+    %         \left\|\sum_{i=n}^{j} a(i)R(i)B_{i+1}\right\|^{2}
+    %     \right] \to 0.
+    % \]
+
+    \textbf{Idea:}
+    \begin{itemize}
+        \item Embed the discrete sum into a continuous-time process.
+        \item Use variance bounds from Lemma 3 to control bounds on increments
+        \item Apply Fernique's inequality to show that 
+        \[ \E[\sup_{t \in [n,m(n)]} \|X(t)\|^2]\] shrinks to zero as \(n \to \infty\).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Fernique's inequality}
+
+    The consequence of Fernique's inequality useful to us is, 
+    Given a Gaussian process \(X(t)\) with canonical modulus \(\varphi(u)\) and \(h>0\) and interval \(I = [0,1]\) we define
+    \[
+        \varphi(h) = \max_{\substack{\left\|t-s\right\| \leq h\\ s,t \in I}} \E\left[\|X(t)-X(s)\|^2\right]^{1/2} \t{ such that } \lim_{h \downarrow 0} \varphi(h) = 0
+    \]
+    we have 
+    \[
+        Q(t) \coloneq \varphi(t) + (2+\sqrt{2})\int_{1}^{\infty} \varphi(te^{-y^2}) dy
+    \]
+    then for any interval \(J \in I\) of width \(\leq h\)
+    \[
+        \P\left(\sup_{t \in J} \|X(t) - X(t_0)\| \geq x\right) \leq C \Psi\left(\frac{x}{Q(h)}\right)
+    \]
+    where \(\Psi(x) \coloneq (2\pi)^{\frac{-1}{2}}\int_{x}^{\infty}e^{-\frac{y^2}{2}} dy\)
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    We define $X(t)$ for $t\in[n,m(n)]$ by:
+    \[
+        X(n)=0, \qquad
+        X(t) = \int_n^t \tilde{R}(s)\, d\tilde{B}(s)
+    \]
+    where
+    \[
+        \tilde{R}(s) = a(i)R(i) 
+        \quad\text{for } s\in[i,i+1)
+    \]
+
+    Then for integer $k$:
+    \[
+        X(k)=\sum_{i=n}^{k-1}
+            a(i)R(i)(B_{i+1}-B_i)
+    \]
+
+    Thus,
+    \[
+        \sup_{n\le j\le m(n)}
+        \left\|
+            \sum_{i=n}^j a(i)R(i)B_{i+1}
+        \right\|
+        =\sup_{t\in[n,m(n)]}\|X(t)\|
+    \]
+
+    So bounding the discrete supremum reduces to bounding
+    the supremum of the Gaussian process $X(t)$.
+\end{frame}
+
+
+% \begin{frame}
+%     \frametitle{Bounding }
+
+%     \textbf{Proof}
+%     We first consider a continous time process \(X(t), t\in[n,m(n)]\)
+%     defined by \(X(n) = \vec{0}_{d}\) and
+%     \[
+%         X(t) \coloneq \int_{n}^{t} \tilde{R}(s) d\tilde{B}(s)
+%     \]
+%     where \(\tilde{R}(t) = a(i)R(i)\) for \( t \in [i,i+1) , n \leq i < m(n)\)
+    
+%     Then
+%     \[
+%         X(k) = \sum_{i=n}^{k-1} a(i)R(i)(B_{i+1} - B_i),
+%     \]
+%     so
+%     \[
+%         \sup_{n\le j\le m(n)} 
+%         \left\|\sum_{i=n}^{j} a(i)R(i)B_{i+1}\right\|
+%         = \sup_{t\in[n,m(n)]} \|X(t)\|.
+%     \]
+
+% \end{frame}
+
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Lemma 3 gives bound on second-moment of increments:
+    \[
+        \E\left[\|X(t)-X(s)\|^{2}\right]
+            \le C(T)\, n^{-\gamma},
+        \qquad |t-s|\le T
+    \]
+
+    Define the canonical modulus:
+    \[
+        \varphi_n(u)
+        = \max_{\substack{s<t\\ t-s\le u(m(n)-n)}}
+          \E\!\left[\|X(t)-X(s)\|^{2}\right]^{1/2}
+    \]
+
+    Then for all $u\le 1$:
+    \[
+        \varphi^n(u) \le C n^{-\gamma/2}
+    \]
+\end{frame}
+
+% \begin{frame}
+%     \frametitle{Defining the Modulus of Continuity}
+
+%     For $u\in(0,1]$ define:
+%     \[
+%         \varphi_n(u)
+%         := \max_{\substack{s<t\\ t-s\le u(m(n)-n)}}
+%            \E[\|X(t)-X(s)\|^2]^{1/2}.
+%     \]
+
+%     We have:
+%     \[
+%         m(n)-n = \Theta(n^\kappa),
+%     \]
+%     and Lemma 3 implies
+%     \[
+%         \varphi_n(u)
+%         \le C n^{-\gamma/2}
+%         \quad\text{for all }u\le 1.
+%     \]
+
+%     Thus the increments of $X(t)$ become uniformly small as $n\to\infty$.
+% \end{frame}   
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Fernique's inequality requires:
+    \[
+        Q^n(u)
+        = \varphi^n(u)
+        + (2+\sqrt{2}) \int_{1}^{\infty}
+            \varphi^n(ue^{-y^2})\,dy.
+    \]
+
+    % Since $\varphi_n(\cdot)$ is increasing:
+    % \[
+    %     \varphi_n(ue^{-y^2})
+    %     \le \varphi_n(1)
+    %     \le C n^{-\gamma/2}.
+    % \]
+
+    It is possible to show:
+    \[
+        Q^n(1) \leq G(n) \coloneq \frac{C}{n^{\gamma/2}} + \frac{Cg(n)}{n^{\gamma/2}} + \frac{C}{g(n)n^\kappa} =  o(1)
+    \]
+    where \(g(n) = O(\sqrt{\log n})\)
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Bounding LDR noise}
+
+    Now we can bound the supremum of $X(t)$ over $t\in[n,m(n)]$ we can do similar calculations as heavy tailed noise case by dividing the integral into two portions and using Fernique's inequality to bound the tail portion.
+
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\sup_{t \in [n,m(n)]}\left\|X(t)\right\|^2\right] &= 2 \int_{0}^{\infty} x \P\left(\sup_{t \in [n,m(n)]}\left\|X(t)\right\| \geq x\right) dx\\
+            &\leq 2\delta C + \left(\Gamma G(n)\right)^2 + 2dKCG(n)
+        \end{aligned}
+    \end{equation*}
+    For arbitrary \(\delta > 0\) and \(\Gamma = \sqrt{5}\) and constants \(d,K\) comming from Fernique's inequality
+    Hence 
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\sup_{t \in [n,m(n)]}\left\|X(t)\right\|^2\right] \rightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+% \begin{frame}
+%     \frametitle{Applying Fernique's Inequality}
+
+%     Fernique's inequality (Berman 1973) gives, for 
+%     \[
+%         Z(u) = X\!\big(n + u(m(n)-n)\big), \quad u\in[0,1],
+%     \]
+%     \[
+%         \Pr\!\left(
+%             \sup_{u\in[0,1]} \|Z(u)\| > x
+%         \right)
+%         \;\le\;
+%         dK\, \Psi\!\left(
+%             \frac{x}{Q_n(1)}
+%         \right),
+%     \]
+%     where 
+%     \[
+%         Q_n(1)
+%         =
+%         \varphi_n(1)
+%         + (2+\sqrt{2})
+%         \int_{1}^{\infty}
+%             \varphi_n(e^{-y^{2}})\, dy.
+%     \]
+
+%     Using Lemma 3:
+%     \[
+%         Q_n(1) \le G(n) = o(1).
+%     \] 
+% \end{frame}
+
+% \begin{frame}
+%     \frametitle{Conclusion of Lemma 4}
+
+%     Since $Q_n(1) \to 0$, Fernique's bound yields
+%     \[
+%         \E\left[
+%             \sup_{t\in[n,m(n)]} \|X(t)\|^{2}
+%         \right]
+%         \;\longrightarrow\; 0.
+%     \]
+
+%     Thus,
+%     \[
+%         \E\left[
+%             \sup_{n\le j\le m(n)}
+%             \left\|\sum_{i=n}^{j} a(i)R(i)B_{i+1}\right\|^{2}
+%         \right]
+%         \;\longrightarrow\; 0,
+%     \]
+%     proving Lemma 4.
+% \end{frame}
+
+
+% \section*{Goal}
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|}
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Remaining Terms}
+
+    We know that \(\left\|\bar{x}(t(n))\right\|\) is bounded above by in \(L^{\xi}\) norm by \(K_2\)from stability assumption
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\left(\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)\right)^\xi\right] &\leq C\left(\sum_{i=n}^{m(n)}a(i)^2\right)^\xi\\
+            &\rightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*} 
+\end{frame}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\cancel{\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)}+\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|}
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Remaining Terms}
+
+    Via Burkholder-Davis-Gundy inequality we get
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|^{\xi}\right] &\leq C \E\left[\left(\sum_{k=n}^{m(n,T)} a(k)^2 \E[\|M_{k+1}\|^2\mid \mathcal{F}_i]\right)^{\frac{\xi}{2}}\right] \\
+            &\leq C \E\left[\left(\sum_{k=n}^{m(n,T)} a(k)^2 \left(1 + \left\|x_i\right\|\right)^2\right)^{\frac{\xi}{2}}\right] \\
+            &\leq C \E\left[\sum_{k=n}^{m(n,T)} a(k)^\xi \left(1 + \left\|x_i\right\|\right)^\xi\right] \\
+            &\leq C a(n)^{\xi-1}(T+1)(1+K_2) \\
+            &\rightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\cancel{\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)}+\cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|}  + \sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\| +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|}
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.
+\end{frame}
+
+\begin{frame}
+    \frametitle{Remaining Terms}
+
+    Since \(\zeta_n \rightarrow 0\) a.s. as \(n \rightarrow \infty\) and is bounded by \(K_0\) we have
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\sup_{n\leq i \leq m(n)} \left\|\zeta_i\right\|^\xi\right] \rightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Goal}
+    \footnotesize
+    \begin{equation*}
+        \begin{aligned}
+            &\cancel{\sum_{i=n}^{m(n)}a(i)^2\left(1+\|\bar{x}(t(n))\|\right)}+\cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)M_{k+1}\right\|}  + \cancel{\sup_{n\leq j \leq m(n)} \left\|\sum_{i=n}^{j} a(i)\zeta_{i+1}\right\|} +  a(n) \\
+            &+ {\cancel{{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)D(k)S_{k+1}\right\|}}} + \cancel{\sup_{m \in [n, m(n,T)]}\left\|\sum_{k=n}^{m} a(k)R(k)B_{k+1}\right\|}
+        \end{aligned}
+    \end{equation*}
+    \newline
+    \normalsize
+    To show convergence of SA Scheme we will have to show that each term of these converges to zero in \(L^{\xi}\) norm.\\
+\end{frame}
+
+\begin{frame}
+    \frametitle{Proof of Main Theorem}
+
+    Since we have shown that each term of the following expression converges to zero in \(L^{\xi}\) norm
+    Taking \(L^{\xi}\) norm on both sides of the inequality
+    \small
+    \begin{equation*}
+        \begin{aligned}
+            &\left\|\sup_{t \in [t(n), t(n,T)]} \left\|\bar{x}(t) - x^n(t)\right\|\right\|_{L^{\xi}} \longrightarrow 0 \text{ as } n \rightarrow \infty
+        \end{aligned}
+    \end{equation*}
+
+    Now remaining analysis is similar to that in \cite{SA-book} showing
+    We can extend the above result  to 
+    \[
+        \lim_{n \uparrow \infty}\E\left[\sup_{t \in [s, s+T]} \left\|\bar{x}(t) - x^s(t)\right\|^\xi\right] = 0
+    \]
+\end{frame}
+
+\begin{frame}
+    \frametitle{Proof of Main Theorem}
+
+    choose arbitrary \(\epsilon > 0\), pick \(M > 0\) according to $\epsilon$ and \(T > 0 \) such that \(\left\|x(0)\right\| \leq M\) and \(\left\|x(t)-x^*\right\| \leq \frac{\epsilon}{2}\) for all \(t \geq T\) 
+    \begin{equation*}
+        \begin{aligned}
+            \E\left[\left\|\bar{x}(s+T) - x^*\right\|^{\xi'}\right] &\leq \E\left[\left\|x^s(s+T)-x^*\right\|^{\xi'}\mid I\{\left\|\bar{x} \leq M\right\|\}\right] \\
+            &\quad + \E\left[\sup_{t \in [s, s+T]}\left\|\bar{x}(t)-x^s(t)\right\|^{\xi'}\mid I\{\left\|\bar{x} > M\right\|\}\right] \\
+            &\quad + \E\left[\left\|\bar{x}(s+T)-x^*\right\|^{\xi'}\mid I\{\left\|\bar{x} > M\right\|\}\right] \\
+            &\leq \frac{\epsilon}{2} + \frac{\epsilon}{4} + \frac{\epsilon}{4} = \epsilon
+        \end{aligned}
+    \end{equation*}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Discussion on Stability}
+
+    In order to establish the stability citerion that is 
+    \[
+        \sup_n \E\left[\|\bar{x}(t(n))\|^\xi\right] < \infty
+    \] 
+    The tests we have studied like (A5) in \cite{SA-book} can be used
+    
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Miscellaneous Remarks}
+
+    \begin{itemize}
+        \item \textbf{General Limit Sets}: In more general setting when the ODE doesn't have unique globally asymptotically stable equilibrium point, but a \(C^1\) Liapunov function, we can show that 
+        \[
+            x_n \rightarrow \{x: \langle V(x), h(x)\rangle =0\}
+        \]
+        in \(L^{\xi'}\) norm  for \(\xi' < \xi\)
+        \item \textbf{Markov Noise}: Even under Markov noise setting we can show the equivalent statement pertaining to convergence in \(L^{\xi}\) norm for the SA scheme
+        \item \textbf{Asynchronous SA}: The analysis can be extended to asynchronous SA schemes as well with the convergence occuring in \(L^{\xi}\) norm
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}[allowframebreaks]{References}
+    % \printbibliography
+    \bibliography{refs}
+\end{frame}
+
+
+\begin{frame}
+\centering
+    \textcolor{blue}{\textbf{Thank You!}}
+\end{frame}
+
+\end{document}
